@@ -1,0 +1,50 @@
+Models Commands for srst2 subdir test when results have lots of holes and gaps in results file
+
+# step 1.) load the module
+  module load srst2/0.2.0 bowtie2/2.2.9  
+
+# step 2.) run bowtie on the trimmed paired fastq files and get the sam file
+  bowtie2 -1 /path/to/test_mlst_holes/tmp_srst2/links/PC1886_20230505_S22_L001.trimmed_1.fastq.gz  \
+          -2 /path/to/test_mlst_holes/tmp_srst2/links/PC1886_20230505_S22_L001.trimmed_2.fastq.gz  \       
+          -S /path/to/test_mlst_holes/test_pipeline_results/PC1234_YYYYDDMM_S22_L001__PC1234_YYYYDDMM_S22_L001.trimmed.Corynebacterium_diphtheriae.sam  \
+          -q  \        
+          --very-sensitive-local  \     
+          --no-unal  \
+          -a  \
+          -x  /path/to/test_mlst_holes/tmp_srst2/Corynebacterium_diphtheriae.fasta  \
+          --threads 4
+
+# step 3.) get the bam file
+  samtools view -b \
+  -o /path/to/test_mlst_holes/test_pipeline_results/PC1234_YYYYDDMM_S22_L001__PC1234_YYYYDDMM_S22_L001.trimmed.Corynebacterium_diphtheriae.unsorted.bam \
+  -q 1 \
+  -S /path/to/test_mlst_holes/test_pipeline_results/PC1234_YYYYDDMM_S22_L001__PC1234_YYYYDDMM_S22_L001.trimmed.Corynebacterium_diphtheriae.sam
+
+# step 4.) sort the bam files (needs to run in same directory as the unsorted.bam file is located)
+  samtools sort /path/to/test.diego/test_mlst_holes/test_pipeline_results/PC1234_YYYYDDMM_S22_L001__PC1234_YYYYDDMM_S22_L001.trimmed.Corynebacterium_diphtheriae.unsorted.bam \
+  -o /path/to/test.diego/test_mlst_holes/test_pipeline_results/PC1234_YYYYDDMM_S22_L001__PC1234_YYYYDDMM_S22_L001.trimmed.Corynebacterium_diphtheriae.sorted.bam
+
+# step 5.) get a base by base pileup file summarizing read coverage, mismatches, and indels across the target BAM/SAM alignment files
+  samtools mpileup -L 1000 \
+        -f /path/to/test_mlst_holes/tmp_srst2/Corynebacterium_diphtheriae.fasta \ #fasta genomic reference file
+        -Q 20 \ #filter phred score by individual bases
+        -q 1 \ #filter phred score by read alignments
+        -B /path/to/test_mlst_holes/test_pipeline_results/PC1234_YYYYDDMM_S22_L001__PC1234_YYYYDDMM_S22_L001.trimmed.Corynebacterium_diphtheriae.sorted.bam \ #target Bam file
+        >> /path/to/test_mlst_holes/test_pipeline_results/PC1234_YYYYDDMM_S22_L001__mlst__Corynebacterium_diphtheriae__results_test.pileup #output pileup file
+
+# Output format:
+#Sequence name, Position_1_based, Reference base, Read depth, Read bases, Base qualities
+
+#Compare the above results with SRST2 command:
+
+srst2 --threads 4 \
+      --save_scores \
+      --output /path/to/test_mlst_holes/test_20240213/test/PC1234_YYYYDDMM_S22_L001 \
+      --input_pe /path/to/test_mlst_holes/tmp_srst2/links/PC1234_YYYYDDMM_S22_L001.trimmed_1.fastq.gz /path/to/test_mlst_holes/tmp_srst2/links/PC1234_YYYYDDMM_S22_L001.trimmed_2.fastq.gz \ 
+      --mlst_db /path/to/test_mlst_holes/tmp_srst2/Corynebacterium_diphtheriae.fasta \
+      --mlst_definitions /path/to/test_mlst_holes/tmp_srst2/profiles_csv \
+      --mlst_delimiter _ \
+      --log \
+      --keep_interim_alignment \
+      --use_existing_bowtie2_sam \
+      --use_existing_pileup
