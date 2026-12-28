@@ -1,0 +1,26 @@
+#Model Command For Blast. Also gives gene coordinates:
+
+blastn -query $dir/allelerefs/prn-query1.20201110.fasta \
+  -subject $2/$3_skesa/$name.skesa.fa \
+  -outfmt '6 qseqid sseqid qlen slen length pident qstart qend sstart send mismatch gaps' \
+  -qcov_hsp_perc 100 \
+  -perc_identity 100 \
+  > $2/$3_blast/$name.prn.blastout;
+
+#Getting a Quality Control check for prn allele database 
+
+/path/to/BP_MLST_pipeline/Bp_vaxMLST_QCfilter.py -i MiSeq_NGSVAL_20211018_prn.tsv -o MiSeq_NGSVAL_20211018_prn_QC.tsv
+
+#*Get missing fastas model command
+#Step 1: (do for all fastas in list)
+wget "http://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nucleotide&id=CP011696.1&rettype=fasta" -O A123.CP123456.1.sequence.fasta
+
+#Step 2:(do for all genes in list)
+blastn -query /path/to/allelerefs/fimH-alleles-20160314.fasta \
+       -subject /path/to/Defined_genomes_seq_type_list/A123.CP123456.1.sequence.fasta \
+       -outfmt '6 qseqid sseqid qlen slen length pident qstart qend sstart send mismatch gaps' \
+       -qcov_hsp_perc 100 \
+       -perc_identity 100 \
+       > /path/to/blastn_gene_coordinates_rerun_08052022/A123.CP123456.1.positions.fim.blastout
+
+#(Will Write Bash script to automate this)
