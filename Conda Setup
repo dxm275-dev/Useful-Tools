@@ -1,0 +1,37 @@
+#Setting up a conda environment containing R.4.4.0
+
+mkdir -p ~/miniconda3
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda3/miniconda.sh
+
+bash ~/miniconda3/miniconda.sh -b -u -p ~/miniconda3
+rm ~/miniconda3/miniconda.sh
+conda init
+which conda
+type conda
+cd miniconda3
+ls
+cd bin/
+ls
+./conda init
+conda config --set auto_activate_base false
+which conda
+conda config --add channels bioconda
+conda config --add channels conda-forge
+conda config --set channel_priority strict
+
+cat ~/.condarc
+
+ls
+conda config --remove channels defaults
+cat ~/.condarc
+
+module list
+
+#create a conda environment
+conda create -n PDL_workflow multiqc cutadapt python nextflow mlst "r-base>=4.4.0" parallel
+
+cat ~/.condarc
+conda create -n PDL_workflow multiqc cutadapt python nextflow mlst "r-base>=4.4.0" parallel
+conda activate $env (mine is called PDL_workflow)
+conda install -y "mash>=2"
+which parallel
