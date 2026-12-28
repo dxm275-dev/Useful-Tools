@@ -1,0 +1,8 @@
+#commands used to get ARIBA MLST software
+
+conda activate ariba_env
+ariba prepareref -f diphtheriae/profiles.csv -m prepareref_out.tsv prepareref.out
+ariba prepareref -f out.srst2_argannot.fa -m out.srst2_argannot.tsv out.srst2_argannot_prepareref
+ariba prepareref -f diphtheriae/leuA.tfa -m diphtheriae/profiles.tsv out_CD_leuA_dir
+
+ariba run get_mlst/ref_db reads_1.fq reads_2.fq ariba_out
