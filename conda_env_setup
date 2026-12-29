@@ -1,0 +1,14 @@
+Installing and Making my own conda environment
+
+# Step 1: ssh into rosalind-rhel8
+ssh name_of_interactive_hpc_server
+
+# Step 2: Load conda
+module --ignore_cache load miniconda/24.11.1
+
+# Step 3: Create your conda environment
+mamba create -p ~/my_conda_envs/diego_environment -c python/3.6.1 conda-forge pandas numpy=1.26.3 openpyxl=3.0.9 sqlalchemy pyodbc jupyter pywin32 -y
+
+# Step 4: Activate your environment
+eval "$(conda shell.bash hook)"
+conda activate diego_environment
