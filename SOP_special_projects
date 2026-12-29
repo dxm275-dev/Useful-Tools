@@ -1,0 +1,23 @@
+#SOP for special projects and quickfinds for Bp_MLST reads pipeline:
+
+#1.) Make a list of the Isolate ids that you need. 
+#Made directory where these searches will be done and held
+Ex: /path/to/file_search_indexes/
+EPS_isolateids_20250429.txt
+
+#2.) use this command:
+find -L . -type f | grep -F -f my_isolateids_date.txt | awk -F'/' '{print $NF}' | grep "trimmed\.1" | sort > NGS_XSeq_Req_filelist_date.txt
+
+use this one to get it with the directories:
+find -L . -type f | grep -F -f EPS_Missing_isolateids_20250501.txt | grep "trimmed\.1" | sort > NGS_MiSeq_BCFB_Req_filelistwdir_20250501.txt
+
+#3.) Open the files in excel, and concatenate the entries that were found
+ with the directory pathway that they were found in.
+Eg: /path/to/XSeq/Isolate_entry_trimmed.1.fastqfile
+
+#4.) Then Concatenate all files together into a single list.
+
+For excel, if you get a directory with a period, remove it like so:
+=A1 & SUBSTITUTE(B1, "./", "/")
+
+#5.) Make a missing list of missing entries.
