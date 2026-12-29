@@ -1,0 +1,5 @@
+#Quick excel cmds:
+
+#change from substring to trimmed.1 to L001_R1
+
+=SUBSTITUTE(SUBSTITUTE(A2, ".trimmed.1", "_L001_R1_001"), ".fastq.gz", ".fastq.gz")
