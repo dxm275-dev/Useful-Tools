@@ -1,0 +1,20 @@
+#get bam indexed (bai) file with samtools:
+
+#1 file
+samtools index file.bam  file.bam.bai
+
+#multiple files (bash):
+#!/bin/bash
+for I in *.bam
+do
+  echo "Indexing: "$i        
+  samtools index $i $i".bai"
+done
+
+#get fa file
+
+samtools faidx Corynebacterium_diphtheriae.fasta target_allele  > IsolateID_target_allele.fa
+
+#get fa.fai file
+
+samtools faidx target_allele.fa
