@@ -1,25 +1,30 @@
-#How to make a Fasta consensus file
+#How to make a Fasta consensus file (2 ways):
 
-#First load Muscle and do these commands
-ml muscle/3.8.425
-#Model Command
-#muscle -in gene_allele_wconsensus.fa -out gene_allele2_wconsensus_output.aln -clw
-muscle -in dnaK_allele2_wconsensus.fa -out dnaK_allele2_wconsensus_output.aln -clw
+#Method 1
 
-# Now make the dnaK_1000 reference run:
+*How to make a consensus sequence:
 
-#to extract a specfic sequence (change target genes and isolate IDs as needed):
-samtools faidx Corynebacterium_diphtheriae.fasta dnaK_87 >  PC2698_dnaK_87.fa
-
-#For getting specfic alleles already in the dictionary
-samtools faidx Corynebacterium_diphtheriae.fasta dnaK_79 > CD_dnaK_79.fasta
-samtools faidx dnaK_79_consensus.fasta
-
-#to make the consensus sequence
 samtools/0.1.18 => samtools/1.18
 
-samtools consensus -f fasta /path/to/results_srst2/PC1234_YYYYDDMM_S22_L001__PC1234_YYYYDDMM_S22_L001.trimmed.Corynebacterium_diphtheriae.sorted.bam -r dnaK_79 -o dnaK_79_consensus.fasta
+samtools consensus -f fasta /path/to/PC1234_YYYYMMDD_S23_L001__PC1234_YYYYMMDD_S23_L001.trimmed.Corynebacterium_diphtheriae.sorted.bam -r dnaK_84 -o dnaK_84_consensus.fasta
 
+#Get .fa/.fai files of the alleles of interest 
+
+#to index a specfic sequence (change target genes and isolate IDs as needed):
+samtools faidx Corynebacterium_diphtheriae.fasta dnaK_84 >  PC1234_dnaK_84.fa
+#creates a .fai file
+samtools faidx dnaK_84_consensus.fasta
+
+#then cat the .fa files of interest along with the consensus .fa into one big file
+cat dnaK_84_consensus.fasta Corynebacterium_diphtheriae_dnaK_84.fa Corynebacterium_diphtheriae_dnaK_79.fasta Corynebacterium_diphtheriae_dnaK_81.fasta > dnaK_allele4_wconsensus.fasta
+
+#load muscle and perform the alignment
+ml muscle/3.8.425
+
+muscle -in dnaK_allele4_wconsensus.fasta -out dnaK_allele4_wconsensus_output.aln -clw
+
+# Now make the dnaK_1000 reference run:
+#This was the resulting consensus seq. It was later renamed to:
 >dnaK_1000
 ACCGTCGATGCTGACAAGAACCCACTGTTCCTGGATGAGACCCTTTCTCGCACTGAGTTCCAGCGCATCA
 CTCAGGACCTGCTTGATCGCACCAAGGCACCGTTCAACCAGGTGATCAAGGACGCAGGTGTTTCTGTTTC
@@ -27,50 +32,4 @@ CGAGATTGACCACGTTGTACTGGTCGGTGGTTCCACGCGTATGCCTGCCGTTTCTGAGCTGGTGAAGGAA
 CTTACCGGTGGCCGCGAGCCTAACAAGGGTGTTAACCCAGACGAGGTCGTAGCTGTAGGCGCTGCACTCC
 AGGCTGGCGTTTTGCGCGGCGAGGTCAAAGACGTTTTGCTTCTCGACGTCACCCCACTCTCCTTG
 
-module load srst2/0.2.0 bowtie2/2.2.9 
 
-bowtie2 -1 /scicomp/home-pure/rtf4/04.TrimmedReads-Corynebacterium/MiSeq-M03242/PC2602_20240730_S22_L001.trimmed.1.fastq.gz \
-        -2 /scicomp/home-pure/rtf4/04.TrimmedReads-Corynebacterium/MiSeq-M03242/PC2602_20240730_S22_L001.trimmed.2.fastq.gz \
-        -S /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/PC2602_20240730_S22_L001__PC2602_20240730_S22_L001.trimmed.Corynebacterium_diphtheriae.sam \
-        -q \  
-        --very-sensitive-local \  
-        --no-unal \
-        -a  \
-        -x /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/Corynebacterium_diphtheriae.fasta  \
-        --threads 4
-
-samtools view -b \
--o /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/PC2602_20240730_S22_L001__PC2602_20240730_S22_L001.trimmed.Corynebacterium_diphtheriae.unsorted.bam \
--q 1 \
--S /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/PC2602_20240730_S22_L001__PC2602_20240730_S22_L001.trimmed.Corynebacterium_diphtheriae.sam 
-
-samtools sort PC2602_20240730_S22_L001__PC2602_20240730_S22_L001.trimmed.Corynebacterium_diphtheriae.unsorted.bam PC2602_20240730_S22_L001__PC2602_20240730_S22_L001.trimmed.Corynebacterium_diphtheriae.sorted
-
-samtools mpileup -L 1000 \
--f /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/Corynebacterium_diphtheriae.fasta  \
--Q 20 \
--q 1 \
--B /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/PC2602_20240730_S22_L001__PC2602_20240730_S22_L001.trimmed.Corynebacterium_diphtheriae.sorted.bam \
->> /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/PC2602_20240730_S22_L001__mlst__Corynebacterium_diphtheriae__results_test.txt
-
-srst2 --threads 4 \ 
---save_scores \ 
---output /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/results \
---input_pe /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/links/PC2602_20240730_S22_L001.trimmed_1.fastq.gz \
-           /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/links/PC2602_20240730_S22_L001.trimmed_2.fastq.gz \
-
---mlst_db /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/Corynebacterium_diphtheriae.fasta \
---mlst_definitions  /scicomp/home-pure/rtf4/CD_MLST_outdir/MiSeq-M03242/test_MiSeq_results_20240730/tmp_srst2/profiles_csv \
---mlst_delimiter _ \
---log \
---keep_interim_alignment \
---use_existing_bowtie2_sam \
---use_existing_pileup
-
-#This was the resulting consensus sequence.  It was later renamed to:
->dnaK_1000
-ACCGTCGATGCTGACAAGAACCCACTGTTCCTGGATGAGACCCTTTCTCGCACTGAGTTCCAGCGCATCA
-CTCAGGACCTGCTTGATCGCACCAAGGCACCGTTCAACCAGGTGATCAAGGACGCAGGTGTTTCTGTTTC
-CGAGATTGACCACGTTGTACTGGTCGGTGGTTCCACGCGTATGCCTGCCGTTTCTGAGCTGGTGAAGGAA
-CTTACCGGTGGCCGCGAGCCTAACAAGGGTGTTAACCCAGACGAGGTCGTAGCTGTAGGCGCTGCACTCC
-AGGCTGGCGTTTTGCGCGGCGAGGTCAAAGACGTTTTGCTTCTCGACGTCACCCCACTCTCCTTG
