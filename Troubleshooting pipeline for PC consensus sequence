@@ -1,0 +1,55 @@
+#Mike's Troubleshooting pipeline for PC consensus sequence
+
+#run cd-mlst pipeline
+~/Tools/cd-MLST/src/mlst.cdiph.sh -i ./PC2612.list -o ./output -c Rosalind
+
+#prepare bam file + export consensus
+gunzip ./path/to/output/results_srst2/PC2612_20240819_S22_L001__PC2612_20240819_S22_L001.trimmed.Corynebacterium_diphtheriae.sorted.bam.gz
+
+ml samtools/1.18
+
+samtools index ./path/to/output/results_srst2/PC2612_20240819_S22_L001__PC2612_20240819_S22_L001.trimmed.Corynebacterium_diphtheriae.sorted.bam
+
+samtools consensus -f FASTA \
+                   -r dnaE_37 \
+                   -o ./troubleshoot/PC2612_dnaE_37_consensus.fasta \
+                   -l 0 ./output/results_srst2/PC2612_20240819_S22_L001__PC2612_20240819_S22_L001.trimmed.Corynebacterium_diphtheriae.sorted.bam
+
+sed -i 's/37/37_consensus/' troubleshoot/PC2612_dnaE_37_consensus.fasta
+
+#compare consensus to original dnaE_37 allele
+grep -A 2 "dnaE_37"  ./output/tmp_srst2/Corynebacterium_diphtheriae.fasta > ./troubleshoot/dnaE_37.fasta
+
+#load and run muscle
+module load muscle/3.8.31
+
+cat ./troubleshoot/*dnaE_37*.fasta | muscle -clw > ./troubleshoot/PC2612_dnaE_37_consensus.aln
+
+#prepare 'new' allele database with consensus allele
+mkdir ./troubleshoot/db/
+cat ./troubleshoot/PC2612_dnaE_37_consensus.fasta | sed 's/37_consensus/1026/g' > ./troubleshoot/dnaE_1026.fasta
+
+cat ./output/tmp_srst2/Corynebacterium_diphtheriae.fasta ./troubleshoot/dnaE_1026.fasta > ./troubleshoot/db/Corynebacterium_diphtheriae.fasta
+
+#update the profiles_csv file
+cp ./output/tmp_srst2/profiles_csv ./troubleshoot/db/
+echo -e "2000\t44\t1026\t162\t51\t106\t43\t42" >> ./troubleshoot/db/profiles_csv
+
+#purge and load needed modules
+module purge
+module load srst2 bowtie2/2.2.9
+
+#create index files
+bowtie2-build -f ./troubleshoot/db/Corynebacterium_diphtheriae.fasta ./troubleshoot/db/Corynebacterium_diphtheriae.fasta
+#Corynebacterium_diphtheriae.fasta.1.bt2, Corynebacterium_diphtheriae.fasta.2.bt2, 
+#Corynebacterium_diphtheriae.fasta.3.bt2, Corynebacterium_diphtheriae.fasta.4.bt2, 
+#Corynebacterium_diphtheriae.fasta.rev.1.bt2, Corynebacterium_diphtheriae.fasta.rev.2.bt2, 
+
+#recalculate allele calls with srst2
+srst2 --threads 4 --save_scores \
+--output ./troubleshoot/srst_results/ \
+--input_pe ./output/tmp_srst2/links/PC2612_20240819_S22_L001.trimmed_1.fastq.gz ./output/tmp_srst2/links/PC2612_20240819_S22_L001.trimmed_2.fastq.gz \
+--mlst_db ./troubleshoot/db/Corynebacterium_diphtheriae.fasta \
+--mlst_definitions ./troubleshoot/db/profiles_csv \
+--mlst_delimiter _ \
+--log
